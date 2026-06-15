@@ -1,0 +1,104 @@
+services:
+  activemq:
+    image: symptoma/activemq:5.18.3
+    container_name: activemq
+    ports:
+      - "61616:61616"
+    networks:
+      - mynetwork
+    restart: no  
+
+  logger:
+    build:
+      context: ./com 
+    image: logger
+    container_name: logger
+    ports:
+      - "8087:8087"
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no  
+
+  cardgeneratorservice:
+    build:
+      context: ./CardGeneratorService 
+    image: cardgeneratorservice
+    container_name: cardgeneratorservice
+    ports:
+      - "8085:8085"
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no  
+
+  specpromptservice:
+    build:
+      context: ./SpecPromptService 
+    image: specpromptservice
+    container_name: specpromptservice
+    ports:
+      - "8084:8084"
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no  
+
+  backendmarket:
+    build:
+      context: ./repoMono
+    image: backendmarket
+    container_name: backendmarket
+    ports:
+      - "8086:8086"  
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no
+
+  node_server:
+    build:
+      context: ./node_server
+    image: node_server
+    container_name: node_server
+    ports:
+      - "3000:3000"
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no
+
+  nginx:
+    build:
+      context: ./nginx
+    image: nginx
+    container_name: nginx
+    ports:
+      - "80:80"
+    networks:
+      - mynetwork
+    depends_on:
+      - activemq
+    restart: no
+
+  # frontend:
+  #   build:
+  #     context: ./asi-atelier1-front
+  #   image: frontend
+  #   container_name: frontend
+  #   ports:
+  #     - "5173:5173"
+  #   networks:
+  #     - mynetwork
+  #   depends_on:
+  #     - activemq
+  #   restart: no
+
+networks:
+  mynetwork:
+    driver: bridge
